@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>One agent, any microscope</title>
+<meta name="claude:search" content="A public build log for a hackathon project: an AI agent that runs electron microscope software using only the screen, mouse and keyboard. Shows a large annotated screenshot of what the agent sees, the score of each test run, results by task for three simulated microscopes, and a dated progress log. White page with a bold orange-red field.">
+<meta name="description" content="Building an agent that runs microscope software from the screen alone, in public, for the Machine Learning for Microscopy Hackathon 3.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#161211);--ink:light-dark(#1b1412,#f7efec);--mute:light-dark(#6a5c57,#b9aaa4);--hot:#ff4f2e;--on:#1b0a05;--line:light-dark(#e9dfdb,#3a302d);--soft:light-dark(#fff0ec,#2a1c18);--good:light-dark(#12734a,#5ad69a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.n{font-family:"Familjen Grotesk",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,6vw,68px);letter-spacing:-.02em}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:21px;line-height:1.2}
+p{margin:0;max-width:66ch}a{color:inherit;text-underline-offset:3px}a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.band{padding:clamp(32px,5vw,72px) max(5vw,16px)}.in{max-width:1240px;margin:auto;display:grid;gap:clamp(20px,3vw,36px)}
+.hot{background:var(--hot);color:var(--on)}header.hot{padding-bottom:0}
+.top{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between;font-weight:600;font-size:15px}
+.lead{font-size:clamp(18px,2vw,22px);line-height:1.45}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(20px,4vw,56px);align-items:end}
+figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:12px 12px 0 0}
+.cap{font-size:15px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px 22px;padding-top:14px}
+.cap b{color:var(--ink)}.k::before{content:"";display:inline-block;width:12px;height:12px;border:3px solid var(--c);border-radius:3px;margin-right:7px;vertical-align:-1px}
+.runs{display:grid;gap:14px}.run{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:4px 18px;align-items:center}
+.bar{background:var(--soft);border-radius:6px;height:44px;position:relative}.bar i{display:block;height:100%;border-radius:6px;background:var(--line);width:calc(var(--v)*100%)}.run.now .bar i{background:var(--hot)}
+.bar span{position:absolute;left:14px;top:50%;transform:translateY(-50%);font:700 22px "Familjen Grotesk",sans-serif}.run.now .bar span{color:var(--on)}
+.run small{grid-column:2;color:var(--mute);font-size:15px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:13px 10px 13px 0;border-bottom:1px solid var(--line)}th{font-size:15px;color:var(--mute);font-weight:600}td:not(:first-child){font-weight:600;font-variant-numeric:tabular-nums}
+.full{color:var(--good)}.part{color:light-dark(#b23a1e,#ff9a82)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:28px}.how p{margin-top:8px}
+.log{display:grid;gap:30px}.day{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 48px}
+.log article{border-top:2px solid var(--ink);padding-top:16px;display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:8px 18px}.log time{font-weight:600}.log p+p{margin-top:10px}
+.soft{background:var(--soft)}footer{font-size:15px}footer .in{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between}
+@media(max-width:600px){.run,.log article{grid-template-columns:minmax(0,1fr)}.run small{grid-column:1}table{font-size:15px}}
+</style></head><body>
+<header class="band hot"><div class="in">
+<div class="top"><span>Machine Learning for Microscopy Hackathon 3</span><span>Building in public, 15 to 17 December 2026</span></div>
+<div class="two"><h1>One agent, any microscope</h1>
+<p class="lead">Most lab instruments can only be run by a person clicking through their software. We are building an agent that does the clicking: it looks at the screen, uses the mouse and keyboard, then looks again to check it worked.</p></div>
+<figure><img src="agent-view.jpg" width="1400" height="875" alt="Simulated electron microscope software with coloured outlines around every button, field and menu the agent found, and green circles around tin particles in the live image"></figure>
+</div></header>
+<section class="band" style="padding-top:0"><div class="in"><div class="cap"><b>What the agent sees.</b><span class="k" style="--c:#ff4f2e">Buttons</span><span class="k" style="--c:#28c8ff">Text fields</span><span class="k" style="--c:#e0ac00">Menus</span><span class="k" style="--c:#35c76a">The image, and particles in it</span><span>Real output on a simulated microscope.</span></div></div></section>
+<section class="band" style="padding-top:0"><div class="in"><div class="two"><h2 id="scoreline"></h2><p>We run the organizers' practice test on our own computer. It starts three simulated microscopes, shuffles their button layouts and scores eight or nine tasks on each. A perfect score is 1. This is not the judges' result.</p></div><div class="runs" id="runs"></div></div></section>
+<section class="band soft"><div class="in"><h2>Where it succeeds and where it fails</h2><div id="tasks"></div><p id="taskNote" style="color:var(--mute);font-size:15px"></p></div></section>
+<section class="band"><div class="in"><h2>How it works</h2><div class="how">
+<div><h3>Look</h3><p>It takes a screenshot, reads the text and finds the outline of every control.</p></div>
+<div><h3>Understand</h3><p>Makers name the same thing differently. "Photo", "Grab" and "Capture" all mean take a picture.</p></div>
+<div><h3>Act</h3><p>It clicks, types and scrolls like a person. It never touches the code behind the screen.</p></div>
+<div><h3>Check</h3><p>It looks again. If the number moved the wrong way, it uses the other button.</p></div></div></div></section>
+<section class="band soft"><div class="in"><h2>Progress log</h2><div class="log" id="log"></div></div></section>
+<footer class="band hot"><div class="in"><span>Built by Riya Bisht at <a href="https://cogworksai.com">Cogworks</a>. Follow along: <a href="https://x.com/b1shtream">@b1shtream</a></span><span>Challenge 3.12, set by the hackathon's organizers, using their <a href="https://github.com/ben-mengz/EDMORE">EDMORE simulators</a></span></div></footer>
+<script>{
+const DATA=/*DATA*/{}/*END*/;
+const $=i=>document.getElementById(i),e=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+$('scoreline').textContent=DATA.headline;
+$('runs').innerHTML=DATA.runs.map((r,i)=>`<div class="run${i==DATA.runs.length-1?' now':''}"><b>${e(r.when)}</b><div class="bar" style="--v:${+r.score}"><i></i><span>${(+r.score).toFixed(2)}</span></div><small>${e(r.note)}</small></div>`).join('');
+$('tasks').innerHTML='<table><thead><tr><th>Task</th>'+DATA.cols.map(c=>`<th>${e(c)}</th>`).join('')+'</tr></thead><tbody>'+DATA.tasks.map(t=>`<tr><td>${e(t[0])}</td>${t.slice(1).map(v=>`<td class="${v.full?'full':v.na?'':'part'}">${e(v.t)}</td>`).join('')}</tr>`).join('')+'</tbody></table>';
+$('taskNote').textContent=DATA.taskNote;
+$('log').innerHTML=DATA.log.map(l=>`<article><time>${e(l.when)}</time><div><h3>${e(l.title)}</h3>${l.text.map(p=>`<p>${e(p)}</p>`).join('')}</div></article>`).join('');
+}</script></body></html>
