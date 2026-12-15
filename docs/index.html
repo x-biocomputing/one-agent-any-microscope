@@ -2,12 +2,12 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>One agent, any microscope</title>
 <meta property="og:title" content="One agent, any microscope"><meta property="og:description" content="Building an agent that runs electron microscopes from the screen alone. Progress log from the ML for Microscopy Hackathon."><meta property="og:image" content="https://x-biocomputing.github.io/one-agent-any-microscope/card.jpg"><meta property="og:url" content="https://x-biocomputing.github.io/one-agent-any-microscope/"><meta name="twitter:card" content="summary_large_image">
-<meta name="claude:search" content="A public build log for a hackathon project: an AI agent that runs electron microscope software using only the screen, mouse and keyboard. Shows a large annotated screenshot of what the agent sees, the score of each test run, results by task for three simulated microscopes, and a dated progress log. White page with a bold orange-red field.">
+<meta name="claude:search" content="A public build log for a hackathon project: an AI agent that runs electron microscope software using only the screen, mouse and keyboard. Shows a large annotated screenshot of what the agent sees, the score of each test run, results by task for three simulated microscopes, and a dated progress log. White page with a pale green field.">
 <meta name="description" content="Building an agent that runs microscope software from the screen alone, in public, for the Machine Learning for Microscopy Hackathon 3.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#161211);--ink:light-dark(#1b1412,#f7efec);--mute:light-dark(#6a5c57,#b9aaa4);--hot:#ff4f2e;--on:#1b0a05;--line:light-dark(#e9dfdb,#3a302d);--soft:light-dark(#fff0ec,#2a1c18);--good:light-dark(#12734a,#5ad69a)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101512);--ink:light-dark(#13201a,#eef5f0);--mute:light-dark(#56655d,#a3b3aa);--hot:light-dark(#c4efc9,#1d4a33);--on:light-dark(#0d2417,#e6f8ea);--now:light-dark(#5cc27a,#3f9d62);--line:light-dark(#d9e3dc,#2c3931);--soft:light-dark(#f2f8f3,#17201b);--good:light-dark(#12734a,#5ad69a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}html{scroll-padding-top:24px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -23,11 +23,11 @@ figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:12
 .cap{font-size:15px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px 22px;padding-top:14px}
 .cap b{color:var(--ink)}.k::before{content:"";display:inline-block;width:12px;height:12px;border:3px solid var(--c);border-radius:3px;margin-right:7px;vertical-align:-1px}
 .runs{display:grid;gap:14px}.run{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:4px 18px;align-items:center}
-.bar{background:var(--soft);border-radius:6px;height:44px;position:relative}.bar i{display:block;height:100%;border-radius:6px;background:var(--line);width:calc(var(--v)*100%)}.run.now .bar i{background:var(--hot)}
-.bar span{position:absolute;left:14px;top:50%;transform:translateY(-50%);font:700 22px "Familjen Grotesk",sans-serif}.run.now .bar span{color:var(--on)}
+.bar{background:var(--soft);border-radius:6px;height:44px;position:relative}.bar i{display:block;height:100%;border-radius:6px;background:var(--line);width:calc(var(--v)*100%)}.run.now .bar i{background:var(--now)}
+.bar span{position:absolute;left:14px;top:50%;transform:translateY(-50%);font:700 22px "Familjen Grotesk",sans-serif}.run.now .bar span{color:#0b1f14}
 .run small{grid-column:2;color:var(--mute);font-size:15px}
 table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:13px 10px 13px 0;border-bottom:1px solid var(--line)}th{font-size:15px;color:var(--mute);font-weight:600}td:not(:first-child){font-weight:600;font-variant-numeric:tabular-nums}
-.full{color:var(--good)}.part{color:light-dark(#b23a1e,#ff9a82)}
+.full{color:var(--good)}.part{color:light-dark(#8a5a00,#e6b455)}
 .how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:28px}.how p{margin-top:8px}
 .log{display:grid;gap:30px}.day{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 48px}
 .log article{border-top:2px solid var(--ink);padding-top:16px;display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:8px 18px}.log time{font-weight:600}.log p+p{margin-top:10px}

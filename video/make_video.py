@@ -22,7 +22,7 @@ CSS = """<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:w
 h1,h2{font-family:"Familjen Grotesk";font-weight:700;line-height:1.04;letter-spacing:-.01em;text-wrap:balance}
 .side{position:absolute;left:48px;top:90px;width:430px;height:850px;display:flex;flex-direction:column}
 .side h2{font-size:54px;margin-bottom:26px}.side p{margin-bottom:18px}.foot{position:absolute;left:520px;top:962px;font-size:24px;color:#6a5c57}
-.ok{color:#12734a;font-weight:600}.hot{background:#ff4f2e;color:#1b0a05}code{font:500 22px/1.45 Menlo,monospace;display:block;overflow-wrap:anywhere;padding:14px 16px;background:#fff0ec;border-radius:8px;margin-bottom:12px}
+.ok{color:#12734a;font-weight:600}.hot{background:#c4efc9;color:#0d2417}code{font:500 22px/1.45 Menlo,monospace;display:block;overflow-wrap:anywhere;padding:14px 16px;background:#fff0ec;border-radius:8px;margin-bottom:12px}
 code.done{background:#e2f3ea}td,th{text-align:left;padding:15px 0;border-bottom:2px solid #eadfdb}table{border-collapse:collapse;width:100%;font-size:36px}</style>"""
 
 
