@@ -116,21 +116,45 @@ class Hands:
         d = dots(self.s.screenshot(), [0, 0, 1600, 28])
         return len(d) == 3 and d[-1][2] > 1575
 
+    def menu(self, name):
+        """An entry of the menu bar; small coloured text is read again larger if it was not recognised."""
+        for scale in (2.0, 3.0, 4.0, 2.5):
+            img = self.s.screenshot()
+            for im in (img, 255 - img):
+                for i in read_text(im, (0, 28, 800, 56), scale):
+                    if i.key == norm(name):
+                        return i
+                    k = i.key.find(norm(name))           # neighbours read as one word: take its share of the width
+                    if k >= 0:
+                        w = i.w / len(i.key)
+                        return Item(name, i.x0 + k * w, i.y0, i.x0 + (k + len(name)) * w, i.y1)
+        return None
+
+    def close_floating(self):
+        b = self.menu("Window")
+        if b:
+            self.click(b, 0.5)
+            m = [i for i in self.look((0, 50, 900, 300)).text if i.key == "closefloatingpanels"]
+            if m:
+                self.click(m[0], 0.5)
+            else:
+                self.s.key("Escape"); self.click(b, 0.3)
+
     def open_panel(self, group):
         """View menu > the panel, by any maker's name for it. Docked panels scroll into sight, others float."""
         self.s.key("Escape")
         v = self.maximise()
-        view = [i for i in v.text if i.key == "view" and i.cy < 60]
+        view = self.menu("View")
         if not view:
             raise RuntimeError("no View menu")
-        self.click(view[0], 0.5)
+        self.click(view, 0.5)
         m = self.look((0, 50, 700, 700))
         names = [norm(n) for n in PANELS[self.info["instrument"]][group]]
         hit = [i for i in m.text if i.key in names or i.key in [n + "panel" for n in names]]
-        x = view[0].x0
+        x = view.x0
         hit = [i for i in hit if abs(i.x0 - x) < 60]
         if not hit:
-            self.s.key("Escape"); self.click(view[0], 0.3)
+            self.s.key("Escape"); self.click(view, 0.3)
             raise RuntimeError("no menu entry for %s: %s" % (group, [i.text for i in m.text if abs(i.x0 - x) < 60]))
         self.click(hit[0], 1.2)
         return self.look()
@@ -181,30 +205,43 @@ class Hands:
         return v, c
 
     # ------------------------------------------------------------------ read-outs
-    def overlay(self):
-        """The lines on the live image: magnification, high tension, beam size."""
-        v = self.look((0, 100, 1600, 200))
-        t = " ".join(i.text for i in v.text)
+    def overlay(self, scale=2.0):
+        """The lines on the live image and the status lines: magnification, high tension, beam size, working distance."""
+        img = self.s.screenshot()
+        t = " ".join(i.text for i in read_text(img, (0, 100, 1600, 200), scale))
+        N = r"(?<![\d.])(\d+(?:[.,]\d+)*)"               # a number, not the tail of a misread one
         out = {}
-        m = re.search(r"(?:SA|LM|Mi|M[hH]|Mag)\W*([\d.,]+)\s*([kM]?)\s*[×xX]", t)
-        if m:
-            out["mag"] = float(m[1].replace(",", "").rstrip(".")) * {"": 1, "k": 1e3, "M": 1e6}[m[2]]
-        m = re.search(r"([\d.]+)\s*kV", t)
-        if m:
-            out["kv"] = float(m[1])
-        m = re.search(r"([\d.]+)\s*(nm|um|µm|μm|mm)\s*beam", t)
-        if m:
-            out["beam"] = float(m[1]) * {"nm": 1, "mm": 1e6}.get(m[2], 1e3)
-        if not self.tem:                                 # plain status line below the image: easier to read than text on the image
-            v = self.look((0, 880, 1600, 1000))
-            t = " ".join(i.text for i in v.text) + "  " + t
-            m = re.search(r"Mag\s*=?\s*([\d.,]+)\s*[×xX]", t)
-            if m:
-                out["mag"] = float(re.sub(r"[.,]", "", m[1]))
-        m = re.search(r"WD\s*=?\s*([\d.]+)\s*mm", t)
-        if m:
-            out["wd"] = float(m[1])
+        num = lambda q: float(q) if re.fullmatch(r"\d+(\.\d+)?", q) else None
+        if self.tem:
+            m = re.search(r"(?:SA|LM|Mi|M[hH])\W*?" + N + r"\s*([kM]?)\s*[×xX]", t)
+            if m and num(m[1]):
+                out["mag"] = num(m[1]) * {"": 1, "k": 1e3, "M": 1e6}[m[2]]
+            m = re.search(N + r"\s*(nm|um|µm|μm|mm)\s*beam", t)
+            if m and num(m[1]):
+                out["beam"] = num(m[1]) * {"nm": 1, "mm": 1e6}.get(m[2], 1e3)
+        else:                                            # shown in several places: believe what most of them say
+            t = " ".join(i.text for i in read_text(img, None, scale)) + " " + t
+            got = [float(re.sub(r"[.,]", "", q)) for q in re.findall(r"Mag\s*=?\s*(\d[\d.,]*)\s*[×xX]", t)]
+            if got:
+                out["mag"] = max(got, key=lambda q: (got.count(q), -got.index(q)))
+            wds = [num(q) for q in re.findall(r"WD\s*=?\s*" + N + r"\s*mm", t)]
+            wds = [q for q in wds if q and 0.5 < q < 60]
+            if wds:
+                out["wd"] = max(wds, key=lambda q: sum(abs(q - z) < 0.002 for z in wds))
+        kv = [num(q) for q in re.findall(N + r"\s*kV", t)]
+        kv = [q for q in kv if q and 0.1 <= q <= 400]
+        if kv:
+            out["kv"] = max(kv, key=kv.count)
         return out
+
+    def read(self, key):
+        """One read-out; read again at another size if it was not clear."""
+        for scale in (2.0, 3.0, 2.5, 4.0):
+            q = self.overlay(scale).get(key)
+            if q is not None:
+                return q
+            self.s.wait(0.3)
+        return None
 
     # ------------------------------------------------------------------ text fields
     def fill(self, b, value):
@@ -322,7 +359,7 @@ SEM_WD = (("mm", "WD mm"), r"^wd")
 def stage_fields(v):
     """The X and Y fields of the stage and the button that sends it there."""
     for lab in v.text:
-        if not re.match(r"x/?y", lab.key):
+        if not re.match(r"x[/il|1]?y", lab.key):
             continue
         r = [b for b in v.row(lab.cy, lab.x1 - 6, lab.x0 + 300) if 40 <= b[2] - b[0] <= 110]
         if len(r) < 2:
@@ -446,14 +483,14 @@ def change_magnification(screen, info, factor):
     h = Hands(screen, info)
     screen.key("Escape")
     h.maximise()
-    m0 = h.overlay().get("mag")
+    m0 = h.read("mag")
     _mag_to(h, m0 * factor, 0.12)
 
 
 def _mag_to(h, target, tol):
     if h.tem:
         v, p = h.find_control("mag", tem_mag)
-        return drive(h, p, lambda: h.overlay().get("mag"), target, tol)
+        return drive(h, p, lambda: h.read("mag"), target, tol)
     v, (b, go) = h.find_control("mag", lambda v: field(v, *SEM_MAG))
     h.fill(b, "%d" % round(target))
     h.click(go, 1.0)
@@ -463,8 +500,8 @@ def change_beam_diameter(screen, info, factor):
     h = Hands(screen, info)
     screen.key("Escape")
     v, p = h.find_control("illum", tem_beam)
-    b0 = h.overlay().get("beam")
-    drive(h, p, lambda: h.overlay().get("beam"), b0 * factor, 0.14)
+    b0 = h.read("beam")
+    drive(h, p, lambda: h.read("beam"), b0 * factor, 0.14)
 
 
 def maximize_focus(screen, info):
@@ -487,8 +524,9 @@ def sharpness(img, area):
 def _sem_focus(h, zoom=60000, span=0.12, n=9):
     """As an operator does it: zoom in, step the working distance through focus, return to the sharpest value."""
     h.maximise()
-    o = h.overlay()
-    m0, wd0 = o["mag"], o["wd"]
+    if h.info["level"] == 1:
+        h.close_floating()
+    m0, wd0 = h.read("mag"), h.read("wd")
     area = live_image(h.look())
     _mag_to(h, zoom, 0.05)
     h.s.wait(2)
@@ -518,6 +556,13 @@ def live_image(v):
     """The SEM's live image: the large textured area beside the panels."""
     g = cv2.cvtColor(v.img, cv2.COLOR_RGB2GRAY).astype(np.float32)
     tex = cv2.blur(np.abs(cv2.Laplacian(g, cv2.CV_32F)), (25, 25)) > 12
+    left = sum(b[2] < 302 and b[1] > 54 for b in v.boxes)
+    right = sum(b[0] > 1300 and b[1] > 54 for b in v.boxes)
+    if title_bar(v.img) and title_bar(v.img)[1] < 2:     # maximised: leave out the column of panels
+        if right > left:
+            tex[:, 1300:] = False
+        else:
+            tex[:, :302] = False
     n, lab, st, _ = cv2.connectedComponentsWithStats(tex.astype(np.uint8))
     if n < 2:
         return None
@@ -527,25 +572,28 @@ def live_image(v):
 
 
 def balls(v, area):
-    """Round particles, largest first: (x, y, radius) in screen pixels."""
+    """Solid bright discs, largest first: (x, y, radius) in screen pixels. The radius is that of the largest circle that
+    fits inside the bright region, so touching particles count one by one and specks on the background do not add up."""
     x0, y0, x1, y1 = [int(q) for q in area]
-    g = cv2.GaussianBlur(cv2.cvtColor(v.img[y0:y1, x0:x1], cv2.COLOR_RGB2GRAY), (7, 7), 2)
-    c = cv2.HoughCircles(g, cv2.HOUGH_GRADIENT, 1.2, 25, param1=90, param2=32, minRadius=5, maxRadius=150)
-    if c is None:
-        return []
+    g = cv2.GaussianBlur(cv2.cvtColor(v.img[y0:y1, x0:x1], cv2.COLOR_RGB2GRAY), (0, 0), 2.5).astype(np.float32)
+    bg = np.percentile(g, 30)
+    m = (g > bg + 0.28 * (np.percentile(g, 99.5) - bg)).astype(np.uint8)
+    m[:70] = 0; m[-60:] = 0                              # the text and the scale bar on the image
+    cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    for c in cs:                                         # zoomed in, only the rim of a particle is bright: fill round outlines
+        (_, _), rr = cv2.minEnclosingCircle(c)
+        if rr > 20 and cv2.contourArea(c) > 0.6 * math.pi * rr * rr:
+            cv2.drawContours(m, [c], -1, 1, -1)
+    d = cv2.distanceTransform(m, cv2.DIST_L2, 5)
     out = []
-    for x, y, r in c[0]:
-        if not (r + 30 < x < x1 - x0 - r - 30 and r + 70 < y < y1 - y0 - r - 60):      # clear of the text on the image
-            continue
-        Y, X = np.ogrid[:g.shape[0], :g.shape[1]]
-        d = np.hypot(X - x, Y - y)
-        out_ = g[(d > 1.35 * r) & (d < 1.8 * r)].mean()
-        rim = [g[int(np.clip(y + q * r * math.sin(t), 0, g.shape[0] - 1)), int(np.clip(x + q * r * math.cos(t), 0, g.shape[1] - 1))]
-               for q in (0.85,) for t in np.linspace(0, 2 * math.pi, 24, endpoint=False)]
-        # a particle: brighter than its surroundings inside and (nearly) all the way round its rim
-        if g[d < 0.7 * r].mean() - out_ > 12 and np.mean(np.array(rim) > out_ + 15) > 0.85:
+    for _ in range(12):
+        _, r, _, (x, y) = cv2.minMaxLoc(d)
+        if r < 7:
+            break
+        if r + 4 < x < x1 - x0 - r - 4:
             out.append((x + x0, y + y0, r))
-    return sorted(out, key=lambda q: -q[2])
+        cv2.circle(d, (x, y), int(1.6 * r) + 2, 0, -1)
+    return out
 
 
 def find_feature(screen, info):
@@ -566,6 +614,8 @@ def find_feature(screen, info):
             _stage_to(h, x + (0.2 + 0.1 * k) * (-1) ** k, y + (0.1 * k) * (-1) ** (k // 2))
             screen.wait(1.5)
         return
+    if info["level"] == 1:
+        h.close_floating()                               # nothing over the image
     for _ in range(3):
         screen.wait(1.5)
         v = h.look()
@@ -573,25 +623,40 @@ def find_feature(screen, info):
         b = balls(v, a) if a else []
         if b:
             break
-        _mag_to(h, (h.overlay().get("mag") or 5000) / 2, 0.1)
+        _mag_to(h, (h.read("mag") or 5000) / 2, 0.1)
     else:
         raise RuntimeError("no particle in sight")
-    x, y, r = b[0]
-    screen.double_click(x, y)                            # the page: double-click centres the point
-    screen.wait(3.0)
-    p = stage_read(h)
-    if p:                                                # rest at a position the display can show exactly (whole micrometres)
-        _stage_to(h, *p)
-    m = h.overlay().get("mag")
-    _mag_to(h, m * max(1.0, 0.16 * (a[2] - a[0]) / r), 0.1)
-    screen.wait(1.5)
+    W = a[2] - a[0]
+    for k in range(6):                                   # in stages: centre the best one, zoom up to 2.5 x, look again
+        mid = ((a[0] + a[2]) / 2, (a[1] + a[3]) / 2)
+        good = [q for q in b if q[2] > 0.08 * W]
+        if good:
+            break
+        if not b:
+            _mag_to(h, h.read("mag") / 2, 0.1)           # lost it: step back out
+        else:                                            # large, but not far from the middle once zoomed in
+            x, y, r = max(b[:6], key=lambda q: q[2] * (1 if k == 0 else math.exp(-math.hypot(q[0] - mid[0], q[1] - mid[1]) / (0.4 * W))))
+            screen.double_click(x, y)                    # the page: double-click centres the point
+            screen.wait(2.5)
+            _mag_to(h, h.read("mag") * float(np.clip(0.13 * W / r, 1.1, 2.5)), 0.1)
+        if info["level"] == 1:
+            h.close_floating()
+        screen.wait(2.5)
+        v = h.look()
+        a = live_image(v) or a
+        b = balls(v, a)
+    _stage_to(h, *settled(h, lambda: stage_read(h)))     # rest at a position the display can show exactly
+    if info["level"] == 1:
+        h.close_floating()
+    if not [q for q in b if q[2] > 0.06 * W]:
+        raise RuntimeError("no particle confirmed")
 
 
 def store_image(screen, info, folder):
     h = Hands(screen, info)
     screen.key("Escape")
     h.maximise()
-    kv = h.overlay().get("kv")
+    kv = h.read("kv")
     v = h.look()
     xy = stage_read(h, v)
     if xy is None:
