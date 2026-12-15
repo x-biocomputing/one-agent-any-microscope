@@ -13,3 +13,13 @@
 !results/
 !results/*.json
 !PLAN.md
+!video/
+!video/make_video.py
+!video/scores.json
+!video/SCRIPT.md
+!writeup/
+!writeup/build.py
+!writeup/tables.json
+!writeup/seen.jpg
+!writeup/focus.png
+!writeup/writeup.pdf
