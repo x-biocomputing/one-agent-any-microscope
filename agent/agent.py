@@ -195,7 +195,13 @@ class Hands:
         m = re.search(r"([\d.]+)\s*(nm|um|µm|μm|mm)\s*beam", t)
         if m:
             out["beam"] = float(m[1]) * {"nm": 1, "mm": 1e6}.get(m[2], 1e3)
-        m = re.search(r"WD\s*([\d.]+)\s*mm", t)
+        if not self.tem:                                 # plain status line below the image: easier to read than text on the image
+            v = self.look((0, 880, 1600, 1000))
+            t = " ".join(i.text for i in v.text) + "  " + t
+            m = re.search(r"Mag\s*=?\s*([\d.,]+)\s*[×xX]", t)
+            if m:
+                out["mag"] = float(re.sub(r"[.,]", "", m[1]))
+        m = re.search(r"WD\s*=?\s*([\d.]+)\s*mm", t)
         if m:
             out["wd"] = float(m[1])
         return out
@@ -573,6 +579,9 @@ def find_feature(screen, info):
     x, y, r = b[0]
     screen.double_click(x, y)                            # the page: double-click centres the point
     screen.wait(3.0)
+    p = stage_read(h)
+    if p:                                                # rest at a position the display can show exactly (whole micrometres)
+        _stage_to(h, *p)
     m = h.overlay().get("mag")
     _mag_to(h, m * max(1.0, 0.16 * (a[2] - a[0]) / r), 0.1)
     screen.wait(1.5)

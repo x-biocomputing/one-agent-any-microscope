@@ -8,7 +8,7 @@ from mlm3 import gui_agent as g
 import agent as A
 gui, seed, level, tasks = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4].split(",")
 out = Path("runs/try"); out.mkdir(parents=True, exist_ok=True)
-b = g.Bench(gui, g.PLACEMENTS[0], True, "random", seed, level); c = g.Checker(b); g.prepare(c)
+b = g.Bench(gui, g.PLACEMENTS[seed % 10], True, "random", seed, level); c = g.Checker(b); g.prepare(c)
 info = {"instrument": b.kind, "level": level}; rng = np.random.default_rng(1)
 for t in tasks:
     arg = {"change_magnification": 2.0, "change_beam_diameter": 2.0}.get(t)

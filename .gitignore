@@ -9,6 +9,7 @@
 !site/
 !site/*.html
 !site/*.jpg
+!site/*.json
 !results/
 !results/*.json
 !PLAN.md
