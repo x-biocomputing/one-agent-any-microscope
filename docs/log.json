@@ -1,6 +1,6 @@
 {
- "headline": "Latest completed test: 0.60 out of 1",
- "taskNote": "Successful tries out of two window positions, each with a new random layout. Most failures here are the vanished window described in the log. That is fixed, and the next full test is running.",
+ "headline": "0.98 out of 1 on layouts it had never seen",
+ "taskNote": "Successful tries out of three window positions, each with a new random layout we had not opened before. The panels and button names come from the same simulators we built with. Still to test: panels that float on top of each other, and a real microscope.",
  "runs": [
   {
    "when": "15 Dec, night",
@@ -11,9 +11,41 @@
    "when": "16 Dec, 12:40 a.m.",
    "score": 0.6,
    "note": "Harder test: the window is now also pushed partly off screen."
+  },
+  {
+   "when": "16 Dec, 1:15 a.m.",
+   "score": 0.796,
+   "note": "Three window positions. Still the layouts we were practising on."
+  },
+  {
+   "when": "16 Dec, 4:45 a.m.",
+   "score": 0.98,
+   "note": "New layouts. All 69 tasks passed. The missing 0.02 is controls it overlooked when listing everything on screen."
   }
  ],
  "log": [
+  {
+   "when": "16 Dec, 4:45 a.m.",
+   "title": "69 out of 69",
+   "text": [
+    "We tested on nine layouts the agent had never seen. It passed every task. It still misses some controls when it has to list everything on a screen that is partly cut off.",
+    "Next: panels that float on top of each other. We expect that to be harder."
+   ]
+  },
+  {
+   "when": "16 Dec, 4 a.m.",
+   "title": "The laptop ran out of battery",
+   "text": [
+    "Mid-test. Now the test waits for the charger and carries on where it stopped."
+   ]
+  },
+  {
+   "when": "16 Dec, early",
+   "title": "Right is not always right",
+   "text": [
+    "The agent pressed the right arrow and the sample moved along the other axis. So it no longer trusts arrows. It presses once, sees what moved, and works out the rest. After that it passed 12 of 12 practice scripts."
+   ]
+  },
   {
    "when": "16 Dec, early",
    "title": "It learned to focus like a person",

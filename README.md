@@ -40,5 +40,5 @@ Simulators: EDMORE (Apache-2.0). Bench and challenge: christophys/MLM3_Challenge
 RapidOCR with PaddleOCR models. Written with help from Claude.
 
 ## Website
-`docs/` is the progress website, a static page. `agent/update_site.py` writes new scores into it. Once this repository is
-public, Settings > Pages > `main` / `docs` serves it at https://x-biocomputing.github.io/one-agent-any-microscope/
+`docs/` is the progress website, a static page; `agent/update_site.py` writes new scores into it and `agent/publish_site.sh`
+copies it to the public repository x-biocomputing/microscope-agent, served at https://x-biocomputing.github.io/microscope-agent/
