@@ -15,7 +15,6 @@ V = ROOT / "runs" / "video"
 FPS, W, H, LAG = 30, 1920, 1080, 0.55                    # LAG: the recording's clock starts this much after the log's
 BX, BY, BW, BH = 520, 90, 1360, 850                      # where the footage goes
 HOT = (0x2e, 0x4f, 0xff)                                 # orange, BGR
-SITE = json.loads((ROOT / "site" / "log.json").read_text())
 RES = json.loads((ROOT / "video" / "scores.json").read_text())
 
 CSS = """<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Inter:wght@400;500;600&display=block" rel=stylesheet>
@@ -238,7 +237,7 @@ def build():
     rows = "".join(f"<tr><td>{a}</td><td style='width:230px;font:700 52px Familjen Grotesk'>{b}</td></tr>" for a, b in RES["rows"])
     s.append(Still(RES.get("seconds", 11), CSS + f'<h1 style="position:absolute;left:96px;top:96px;width:1500px;font-size:84px">{RES["title"]}</h1><div style="position:absolute;left:96px;top:330px;width:1050px;font-size:36px"><table>{rows}</table></div><div style="position:absolute;left:1270px;top:345px;width:550px;font-size:32px"><b>What still fails</b><p style="margin-top:14px">{RES["fails"]}</p></div><p style="position:absolute;left:96px;top:965px;font-size:24px;color:#6a5c57">{RES["foot"]}</p>'))
     # 9 the end
-    s.append(Still(7, CSS + '<body class=hot><h1 style="position:absolute;left:96px;top:300px;font-size:150px;width:1500px">One agent,<br>any microscope</h1><p style="position:absolute;left:96px;top:690px;font-size:38px;width:1500px">Riya Bisht, Cogworks<br>github.com/b1shtream/one-agent-any-microscope</p><p style="position:absolute;left:96px;top:950px;font-size:26px">Machine Learning for Microscopy Hackathon 3, challenge 3.12. Simulators: EDMORE, by the challenge organizers.</p>'))
+    s.append(Still(7, CSS + '<body class=hot><h1 style="position:absolute;left:96px;top:300px;font-size:150px;width:1500px">One agent,<br>any microscope</h1><p style="position:absolute;left:96px;top:690px;font-size:38px;width:1500px">Riya Bisht, Cogworks<br>github.com/x-biocomputing/one-agent-any-microscope</p><p style="position:absolute;left:96px;top:950px;font-size:26px">Machine Learning for Microscopy Hackathon 3, challenge 3.12. Simulators: EDMORE, by the challenge organizers.</p>'))
     return s
 
 
