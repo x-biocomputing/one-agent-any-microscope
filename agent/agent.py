@@ -669,12 +669,8 @@ def store_image(screen, info, folder):
 
 def _stage_to(h, x, y):
     v, f = h.find_control("stage", lambda v: stage_fields(v) or (h.tem and stage_pad(v)))
-    if "go" not in f:                                    # arrows only
-        h.click(f["r"], 0.1); h.click(f["l"], 0.4)
-        rd = lambda k: (lambda: (stage_read(h) or (None, None))[k])
-        drive(h, [f["l"], f["r"]], rd(0), x, 0.06, log=False)
-        drive(h, [f["d"], f["u"]], rd(1), y, 0.06, log=False)
-        return
+    if "go" not in f:
+        return _stage_by_arrows(h, f, x, y)
     k = 1.0 if h.tem else 1e-3
     h.fill(f["x"], "%.5f" % (x * k))
     h.fill(f["y"], "%.5f" % (y * k))
@@ -682,6 +678,42 @@ def _stage_to(h, x, y):
         h.click(f["go"], 2.0)
     else:
         h.s.key("Enter"); h.s.wait(2.0)
+
+
+def _stage_by_arrows(h, f, x, y, tol=0.06):
+    """Arrows only. Which way an arrow moves the stage depends on the instrument, and how far on the magnification: press
+    two of them once, see where the stage went, and work out the presses from that. Far away: zoom out, move, zoom back."""
+    rd = lambda: settled(h, lambda: stage_read(h))
+    m0 = h.read("mag")
+
+    def learn():
+        p = rd()
+        h.click(f["r"], 0.6); q = rd()
+        h.click(f["u"], 0.6); w = rd()
+        return np.array([[q[0] - p[0], w[0] - q[0]], [q[1] - p[1], w[1] - q[1]]]), w
+    M, p = learn()
+    far = lambda: np.abs(np.linalg.solve(M, [x - p[0], y - p[1]])).max() if abs(np.linalg.det(M)) > 1e-12 else 1e9
+    moved = False
+    for _ in range(3):
+        if far() <= 60:
+            break
+        _mag_to(h, h.read("mag") / min(12.0, max(2.0, far() / 40)), 0.3)
+        moved = True
+        v, f = h.find_control("stage", stage_pad)
+        M, p = learn()
+    for _ in range(6):
+        if max(abs(x - p[0]), abs(y - p[1])) <= tol or abs(np.linalg.det(M)) < 1e-12:
+            break
+        n = np.linalg.solve(M, [x - p[0], y - p[1]])
+        for k, plus, minus in ((n[0], "r", "l"), (n[1], "u", "d")):
+            for _ in range(min(80, int(round(abs(k))))):
+                h.click(f[plus if k > 0 else minus], 0.08)
+        q = rd()
+        if q == p:
+            break
+        p = q
+    if moved:
+        _mag_to(h, m0, 0.04)
 
 
 def _tem_focus_by(h, delta_nm):
@@ -742,6 +774,11 @@ def parse_gui(screen, info):
         for i, a, c in zip(menu, edges, edges[1:]):
             out.append(dict(bbox=[a, top, c, top + 25], type="menu_item", label=i.text))
     flaps = []
+    cut = [b for b in v.boxes if b[1] > top + 24 and b[2] - b[0] > 60]
+    left = max([b[2] for b in cut if b[0] <= 1], default=0)
+    left = left if sum(b[0] <= 1 and b[2] > left - 3 for b in cut) >= 2 else 0
+    right = min([b[0] for b in cut if b[2] >= W - 1.5], default=0)
+    right = right if sum(b[2] >= W - 1.5 and b[0] < right + 3 for b in cut) >= 2 else 0
     for b in v.boxes:
         if b[1] < top + 24:
             continue
@@ -752,6 +789,11 @@ def parse_gui(screen, info):
             if b[3] - b[1] < 26 and k:
                 flaps.append([b[2] - 21, centre(b)[1] - 7, b[2] - 3, centre(b)[1] + 6])
             continue
+        if k and 12 < b[3] - b[1] < 28 and w > 60:       # a title line cut by the edge of the screen: it reaches the panel's far side
+            if b[0] <= 1 and left and b[2] > left - 3:
+                flaps.append([b[2] - 21, centre(b)[1] - 7, b[2] - 3, centre(b)[1] + 6]); continue
+            if b[2] >= W - 1.5 and right and b[0] < right + 3:
+                continue
         if k in ("mag", "mm", "wdmm", "xmm", "ymm", "zmm", "kv", "pa", "um", "x", "y", "°", "o", "t°", "r°") and 40 < w < 110:
             out.append(dict(bbox=b, type="text_field", label=t)); continue
         if re.search(r"\d", k) and w > 60 and not re.search(r"^(c2|c1|c12|c21|df|zm|/|x\d|÷)|mag", k) and re.search(
