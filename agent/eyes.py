@@ -1,6 +1,9 @@
 """The agent's eyes: turn a screenshot into text lines and rectangular controls. Pixels only, no page access."""
+import hashlib
 import logging
+import os
 import re
+from collections import OrderedDict
 from dataclasses import dataclass
 
 import cv2
@@ -14,7 +17,8 @@ def _engine():
     global _ocr
     if _ocr is None:
         from rapidocr import RapidOCR
-        _ocr = RapidOCR()
+        n = int(os.environ.get("AGENT_THREADS", "3"))   # 3 was fastest here; fewer when several run at once
+        _ocr = RapidOCR(params={"EngineConfig.onnxruntime.intra_op_num_threads": n, "EngineConfig.onnxruntime.inter_op_num_threads": 1 if n > 0 else -1})
     return _ocr
 
 
@@ -46,6 +50,21 @@ def norm(t):
     return re.sub(r"\s+", "", t)
 
 
+_seen = OrderedDict()
+
+
+def _lines(crop, scale):
+    """Text boxes of one tile. A tile whose pixels have not changed is not read again."""
+    key = (crop.shape, scale, hashlib.blake2b(crop.tobytes(), digest_size=16).digest())
+    if key not in _seen:
+        r = _engine()(cv2.resize(crop, None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC), use_cls=False)
+        _seen[key] = [] if r.txts is None else list(zip(r.boxes, r.txts))
+        if len(_seen) > 200:
+            _seen.popitem(last=False)
+    _seen.move_to_end(key)
+    return _seen[key]
+
+
 def read_text(img, region=None, scale=2.0):
     """Text lines of a region (x0, y0, x1, y1), in screen coordinates."""
     H, W = img.shape[:2]
@@ -58,10 +77,7 @@ def read_text(img, region=None, scale=2.0):
         for tx in range(x0, x1, 800):
             ex, ey = min(x1, tx + 840), min(y1, ty + 530)
             crop = cv2.cvtColor(img[ty:ey, tx:ex], cv2.COLOR_RGB2BGR)
-            r = _engine()(cv2.resize(crop, None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC), use_cls=False)
-            if r.txts is None:
-                continue
-            for box, t in zip(r.boxes, r.txts):
+            for box, t in _lines(crop, scale):
                 b = np.asarray(box) / scale
                 out.append(Item(t.strip(), b[:, 0].min() + tx, b[:, 1].min() + ty, b[:, 0].max() + tx, b[:, 1].max() + ty))
     keep = []                                            # the tiles overlap: keep the longer reading of a line seen twice
