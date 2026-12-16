@@ -1,6 +1,6 @@
 {
- "headline": "0.98 out of 1 on layouts it had never seen",
- "taskNote": "Successful tries out of three window positions, each with a new random layout we had not opened before. The panels and button names come from the same simulators we built with. Still to test: panels that float on top of each other, and a real microscope.",
+ "headline": "138 of 138 tasks passed on layouts it had never seen",
+ "taskNote": "Results with floating panels, the harder level: successful tries out of three window positions, each with a new random layout we had not used before. The panels and button names come from the same simulators we built with. Our own runs of the practice test, not the judges' score. Still to test: a real microscope.",
  "runs": [
   {
    "when": "15 Dec, night",
@@ -21,9 +21,31 @@
    "when": "16 Dec, 4:45 a.m.",
    "score": 0.98,
    "note": "New layouts. All 69 tasks passed. The missing 0.02 is controls it overlooked when listing everything on screen."
+  },
+  {
+   "when": "16 Dec, afternoon",
+   "score": 0.971,
+   "note": "Floating panels, the harder level, on new layouts. All 69 tasks passed. With fixed panels, another new set scored 0.974, again 69 of 69."
   }
  ],
  "log": [
+  {
+   "when": "16 Dec, afternoon",
+   "title": "138 out of 138",
+   "text": [
+    "We ran the last version on layouts it had never seen, once with floating panels and once with fixed ones. It passed every task in both: 0.971 and 0.974.",
+    "It still isn't good at listing everything on screen. It gets about three quarters of those points, and that is where the missing score went."
+   ]
+  },
+  {
+   "when": "16 Dec, morning",
+   "title": "It was hiding its own controls",
+   "text": [
+    "Our first test with floating panels scored 0.62. The agent made the window full screen, which left the panels just past the right edge. Then it opened panels it couldn't see.",
+    "Now it closes them all, opens the one it needs and uses the menu to arrange it back on screen.",
+    "It had also misread \"Column valves closed\" as \"lves closed\", because a crosshair sits on the words. So it thought the valve was open and never pressed the button."
+   ]
+  },
   {
    "when": "16 Dec, 4:45 a.m.",
    "title": "69 out of 69",

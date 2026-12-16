@@ -20,6 +20,6 @@ The video also works silent. Read at a normal pace; each block fits its time wit
 
 **1:17** It can also take a script written for the maker's own software, and carry it out by clicking.
 
-**1:28** [Scores go here when the test finishes.]
+**1:28** On layouts it had never seen, it passed all 138 tasks. It still misses buttons when listing a whole screen. And these are simulators, not real microscopes.
 
 **1:39** It's all open. One agent, any microscope.

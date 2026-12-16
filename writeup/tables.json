@@ -1,5 +1,104 @@
-{"scores_head":["Test","Runs","Score"],"scores":[["Practised layouts, panels docked","3 window positions × 3 instruments","pending"],["New layouts, panels docked","2 × 3","pending"],["Panels floating over each other, never practised","1 × 3","pending"]],
-"tasks_head":["Task, docked panels","TEM 300 kV","TEM 200 kV","SEM"],
-"tasks":[["Read every control on screen","pending","",""],["Open the valve","","",""],["Take an image","","",""],["Find a particle","","",""],["Change magnification","","",""],["Change beam size","","",""],["Focus","","",""],["Save with the right name","","",""],["Follow a 3 to 4 step script","","",""]],
-"note":"DRAFT: scores are added when the running test finishes.",
-"limits":["<b>It needs words.</b> A button with only an icon, or a name missing from the word list, can be missed.","<b>Finding a particle is easy on the TEM.</b> The starting view often already contains particles, so that result says little. On the SEM the agent has to search and zoom in.","<b>It is slow.</b> Reading the screen takes seconds, and finding a particle on the SEM took 165 seconds in the recorded run.","<b>It has only run on simulators.</b> We have not connected it to a real microscope."]}
+{
+ "scores_head": [
+  "Test",
+  "Layouts",
+  "Tasks passed",
+  "Score"
+ ],
+ "scores": [
+  [
+   "First version, 15 December",
+   "1 × 3 microscopes",
+   "",
+   "0.567"
+  ],
+  [
+   "First floating-panel test, before the fixes",
+   "1 × 3",
+   "13 of 23",
+   "0.618"
+  ],
+  [
+   "<b>Final version, new layouts, fixed panels</b>",
+   "3 × 3",
+   "69 of 69",
+   "<b>0.974</b>"
+  ],
+  [
+   "<b>Final version, new layouts, floating panels</b>",
+   "3 × 3",
+   "69 of 69",
+   "<b>0.971</b>"
+  ]
+ ],
+ "tasks_head": [
+  "Task, floating panels",
+  "TEM 300 kV",
+  "TEM 200 kV",
+  "SEM"
+ ],
+ "tasks": [
+  [
+   "Read every control on screen",
+   "70%",
+   "82%",
+   "73%"
+  ],
+  [
+   "Open the valve",
+   "3 of 3",
+   "3 of 3",
+   "3 of 3"
+  ],
+  [
+   "Take an image",
+   "3 of 3",
+   "3 of 3",
+   "3 of 3"
+  ],
+  [
+   "Find a particle",
+   "3 of 3",
+   "3 of 3",
+   "3 of 3"
+  ],
+  [
+   "Change magnification",
+   "3 of 3",
+   "3 of 3",
+   "3 of 3"
+  ],
+  [
+   "Change beam size",
+   "3 of 3",
+   "3 of 3",
+   "not used"
+  ],
+  [
+   "Focus",
+   "3 of 3",
+   "3 of 3",
+   "3 of 3"
+  ],
+  [
+   "Save with the right name",
+   "3 of 3",
+   "3 of 3",
+   "3 of 3"
+  ],
+  [
+   "Follow a 3 to 4 step script",
+   "3 of 3",
+   "3 of 3",
+   "3 of 3"
+  ]
+ ],
+ "note": "New layouts: a random seed not used before that run. They mix panels and button names from the same five makers' layouts we built with, so this shows the agent copes with rearranged screens, not with an unknown maker.",
+ "limits": [
+  "<b>It misses controls when it lists a whole screen.</b> This task scored 75% with floating panels and 78% with fixed ones. It accounts for all the points lost in the final tests.",
+  "<b>It needs words.</b> A button with only an icon, or a name missing from the word list, can be missed.",
+  "<b>Finding a particle is easy on the TEM.</b> The starting view often already contains particles, so that result says little. On the SEM the agent has to search and zoom in.",
+  "<b>It is slow.</b> Reading the screen takes seconds, and finding a particle on the SEM took 165 seconds in the recorded run.",
+  "<b>It has only run on simulators.</b> We have not connected it to a real microscope."
+ ]
+}
