@@ -130,15 +130,31 @@ class Hands:
                         return Item(name, i.x0 + k * w, i.y0, i.x0 + (k + len(name)) * w, i.y1)
         return None
 
-    def close_floating(self):
+    def window_menu(self, word):
+        """A command of the Window menu (close / arrange the floating panels). False if this maker has none."""
+        self.s.key("Escape")
         b = self.menu("Window")
-        if b:
-            self.click(b, 0.5)
-            m = [i for i in self.look((0, 50, 900, 300)).text if i.key == "closefloatingpanels"]
-            if m:
-                self.click(m[0], 0.5)
-            else:
-                self.s.key("Escape"); self.click(b, 0.3)
+        if not b:
+            return False
+        self.click(b, 0.5)
+        m = [i for i in self.look((0, 50, 1100, 900)).text if word in i.key and "float" in i.key and abs(i.x0 - b.x0) < 60]
+        if m:
+            self.click(m[0], 0.6)
+        else:
+            self.click(b, 0.3)                           # the menu closed again
+        return bool(m)
+
+    def close_floating(self):
+        return self.window_menu("close")
+
+    def fetch_floating(self, group):
+        """Floating panels can cover each other, or lie off the edge after the window was maximised: close them all,
+        open the one that is needed and have the window arrange it at the side."""
+        self.close_floating()
+        v = self.open_panel(group)
+        if self.window_menu("arrange"):
+            v = self.look()
+        return v
 
     def open_panel(self, group):
         """View menu > the panel, by any maker's name for it. Docked panels scroll into sight, others float."""
@@ -183,6 +199,11 @@ class Hands:
         c = finder(v)
         if c:
             return v, c
+        if self.info.get("level", 1) >= 2:
+            v = self.fetch_floating(group)
+            c = finder(v)
+            if c:
+                return v, c
         v = self.open_panel(group)
         c = finder(v)
         if not c:
@@ -242,6 +263,18 @@ class Hands:
                 return q
             self.s.wait(0.3)
         return None
+
+    def read_twice(self, key):
+        """A read-out that a whole step depends on: believed once two readings at different sizes agree."""
+        got = []
+        for scale in (2.0, 3.0, 2.5, 4.0):
+            q = self.overlay(scale).get(key)
+            if q is None:
+                continue
+            if any(abs(q - z) <= 0.01 * abs(z) for z in got):
+                return q
+            got.append(q)
+        return got[0] if got else None
 
     # ------------------------------------------------------------------ text fields
     def fill(self, b, value):
@@ -452,7 +485,7 @@ def open_gun_valve(screen, info):
         for _ in range(3):
             screen.wait(1.5)
             v, b = h.find_control("beam", tem_valve)
-            closed = [i for i in v.text if "valvesclosed" in i.key and not inside(i, (b.x0 - 5, b.y0 - 5, b.x1 + 5, b.y1 + 5))]
+            closed = [i for i in v.text if i.key.endswith("closed") and not inside(i, (b.x0 - 5, b.y0 - 5, b.x1 + 5, b.y1 + 5))]
             if not closed:
                 return
             h.click(b, 1.0)
@@ -483,7 +516,7 @@ def change_magnification(screen, info, factor):
     h = Hands(screen, info)
     screen.key("Escape")
     h.maximise()
-    m0 = h.read("mag")
+    m0 = h.read_twice("mag")
     _mag_to(h, m0 * factor, 0.12)
 
 
