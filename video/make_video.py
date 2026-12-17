@@ -237,7 +237,7 @@ def build():
     rows = "".join(f"<tr><td>{a}</td><td style='width:230px;font:700 52px Familjen Grotesk'>{b}</td></tr>" for a, b in RES["rows"])
     s.append(Still(RES.get("seconds", 11), CSS + f'<h1 style="position:absolute;left:96px;top:96px;width:1500px;font-size:84px">{RES["title"]}</h1><div style="position:absolute;left:96px;top:330px;width:1050px;font-size:36px"><table>{rows}</table></div><div style="position:absolute;left:1270px;top:345px;width:550px;font-size:32px"><b>What still fails</b><p style="margin-top:14px">{RES["fails"]}</p></div><p style="position:absolute;left:96px;top:965px;font-size:24px;color:#6a5c57">{RES["foot"]}</p>'))
     # 9 the end
-    s.append(Still(7, CSS + '<body class=hot><h1 style="position:absolute;left:96px;top:300px;font-size:150px;width:1500px">One agent,<br>any microscope</h1><p style="position:absolute;left:96px;top:690px;font-size:38px;width:1500px">Riya Bisht, Cogworks<br>github.com/x-biocomputing/one-agent-any-microscope</p><p style="position:absolute;left:96px;top:950px;font-size:26px">Machine Learning for Microscopy Hackathon 3, challenge 3.12. Simulators: EDMORE, by the challenge organizers.</p>'))
+    s.append(Still(7, CSS + '<body class=hot><h1 style="position:absolute;left:96px;top:300px;font-size:150px;width:1500px">One agent,<br>any microscope</h1><p style="position:absolute;left:96px;top:690px;font-size:38px;width:1500px">Riya Bisht, team CogworksRSI<br>github.com/x-biocomputing/one-agent-any-microscope</p><p style="position:absolute;left:96px;top:950px;font-size:26px">Machine Learning for Microscopy Hackathon 3, challenge 3.12. Simulators: EDMORE, by the challenge organizers.' + ("<br>Voice-over: an AI version of Riya's own voice." if (ROOT / 'runs/voice/parts.json').exists() else '') + '</p>'))
     return s
 
 
@@ -246,6 +246,16 @@ with sync_playwright() as p:
     pg = br.new_page(viewport={"width": W, "height": H})
     SHARP = sharpness()
     scenes = build()
+    # with a voice-over (video/voice.py): a picture stays until its words are finished
+    VO, starts = ROOT / "runs/voice/parts.json", []
+    if VO.exists():
+        groups, at = [[0], [1], [2], [3, 4], [5], [6, 7], [8], [9], [10], [11], [12]], 0.0
+        for g, q in zip(groups, json.loads(VO.read_text()), strict=True):
+            need = q["seconds"] + 1.0 - sum(scenes[i].len for i in g)
+            if need > 0:
+                scenes[g[-1]].len += need
+            starts.append(at + 0.4)
+            at += sum(round(scenes[i].len * FPS) for i in g) / FPS
     t = 0
     for i, c in enumerate(scenes):
         print(f"scene {i + 1}: {t:5.1f} to {t + c.len:5.1f}")
@@ -272,4 +282,10 @@ with sync_playwright() as p:
                 ff.stdin.write(im.tobytes())
             last = im
         ff.stdin.close(); ff.wait()
+        if starts:
+            v, n = str(V / "demo.mp4"), len(starts)
+            ins = [x for i in range(n) for x in ("-i", str(VO.parent / f"part{i:02d}.wav"))]
+            f = "".join(f"[{i + 1}]aresample=48000,adelay={int(a * 1000)}[a{i}];" for i, a in enumerate(starts))
+            f += "".join(f"[a{i}]" for i in range(n)) + f"amix=inputs={n}:normalize=0,highpass=f=70,loudnorm=I=-16:TP=-1.5,aresample=48000,apad[a]"
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", v, *ins, "-filter_complex", f, "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(V / "voiced.mp4")], check=True)
     br.close()
