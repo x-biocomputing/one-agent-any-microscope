@@ -9,10 +9,6 @@
 !agent/*.sh
 !results/
 !results/*.json
-!video/
-!video/make_video.py
-!video/scores.json
-!video/SCRIPT.md
 !writeup/
 !writeup/build.py
 !writeup/tables.json
