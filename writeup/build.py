@@ -37,7 +37,7 @@ img{{width:100%;display:block;border-radius:3pt}}.two{{display:grid;grid-templat
 <h2>Why we care</h2>
 <p>At Cogworks we want AI to do useful work in real biology labs. Much of the equipment there has no usable API, but nearly all of it has a screen. An agent that reads its own results back, and can tell when a click went wrong, is a first step towards using that equipment safely. The next test should be on a real instrument, with a person watching.</p>
 <h2>Credits and disclosure</h2>
-<p class=s>All project code was written during the hackathon, with substantial help from Claude (Anthropic), which also helped edit the video and this document. The running agent uses no language model. Simulators: EDMORE (Apache-2.0). Challenge and bench: christophys/MLM3_Challenges (Apache-2.0). Text recognition: RapidOCR with PaddleOCR models. We collected the makers' button names by reading the simulators' interface files. We used the bench's own answers to measure the agent during development; the agent never sees them.</p>"""
+<p class=s>All project code was written during the hackathon, with substantial help from Claude (Anthropic), which also helped edit the video and this document. The video's voice-over is an AI version of Riya's own voice, made from a recording with Chatterbox (Resemble AI, MIT licence). The running agent uses no language model. Simulators: EDMORE (Apache-2.0). Challenge and bench: christophys/MLM3_Challenges (Apache-2.0). Text recognition: RapidOCR with PaddleOCR models. We collected the makers' button names by reading the simulators' interface files. We used the bench's own answers to measure the agent during development; the agent never sees them.</p>"""
 with sync_playwright() as p:
     b = p.chromium.launch()
     g = b.new_page()
