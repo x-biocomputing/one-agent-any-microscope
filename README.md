@@ -1,10 +1,12 @@
 # One Agent, Any Microscope
 
+**Riya Bisht, team CogworksRSI**
+
 An agent that operates electron microscope software from the screen alone: screenshots in, mouse and keyboard out.
 It does not read the page behind the screen and does not call an instrument API.
 
 Entry for challenge 3.12 (Universal Agent for GUI Instrument Control) of the Machine Learning for Microscopy
-Hackathon 3, December 2026.
+Hackathon 3, December 2026. [Write-up (2 pages)](writeup/writeup.pdf)
 
 ## How it works
 1. **Look.** Take a screenshot, read its text (RapidOCR) and find the outline of each control (OpenCV edges). `agent/eyes.py`
