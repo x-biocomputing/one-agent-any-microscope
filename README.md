@@ -4,7 +4,7 @@ An agent that operates electron microscope software from the screen alone: scree
 It does not read the page behind the screen and does not call an instrument API.
 
 Entry for challenge 3.12 (Universal Agent for GUI Instrument Control) of the Machine Learning for Microscopy
-Hackathon 3, December 2026. Work in progress.
+Hackathon 3, December 2026.
 
 ## How it works
 1. **Look.** Take a screenshot, read its text (RapidOCR) and find the outline of each control (OpenCV edges). `agent/eyes.py`
@@ -42,3 +42,6 @@ RapidOCR with PaddleOCR models. Written with help from Claude.
 ## Website
 `docs/` is the progress website, a static page; `agent/update_site.py` writes new scores into it and `agent/publish_site.sh`
 copies it to the public repository x-biocomputing/microscope-agent, served at https://x-biocomputing.github.io/microscope-agent/
+
+## Licence
+Our code is released under the Apache License 2.0, see `LICENSE`. The simulators, the bench and the libraries keep their own licences.
