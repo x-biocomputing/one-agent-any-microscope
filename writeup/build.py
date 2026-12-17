@@ -18,7 +18,7 @@ h2{{font:700 13pt/1.1 "Familjen Grotesk";margin:11pt 0 3pt;break-after:avoid}}p{
 td,th{{text-align:left;padding:2.6pt 6pt 2.6pt 0;border-bottom:.6pt solid #e3d7d2}}th{{font-weight:600;border-color:#1b1412}}figure{{margin:6pt 0 7pt;break-inside:avoid}}figcaption,.s{{font-size:8.2pt;color:#5f524d}}
 img{{width:100%;display:block;border-radius:3pt}}.two{{display:grid;grid-template-columns:1.5fr 1fr;gap:12pt;align-items:center}}a{{color:inherit}}.l{{color:#0b57d0;text-decoration:underline}}</style>
 <h1>One Agent, Any Microscope</h1>
-<p class=s>Riya Bisht, Cogworks. Machine Learning for Microscopy Hackathon 3, challenge 3.12, December 2026.<br>Code: <a class=l href="https://github.com/x-biocomputing/one-agent-any-microscope">github.com/x-biocomputing/one-agent-any-microscope</a></p>
+<p class=s>Riya Bisht, team CogworksRSI. Machine Learning for Microscopy Hackathon 3, challenge 3.12, December 2026.<br>Code: <a class=l href="https://github.com/x-biocomputing/one-agent-any-microscope">github.com/x-biocomputing/one-agent-any-microscope</a></p>
 <h2>The problem</h2>
 <p>Many lab instruments can only be operated through their own software. Every maker names and arranges that software differently, so a script written for one instrument rarely works on another. We built an agent that operates electron microscopes the way a person does: it looks at the screen and uses the mouse and keyboard. It does not read the page behind the screen or call an instrument API.</p>
 <h2>How it works</h2>
