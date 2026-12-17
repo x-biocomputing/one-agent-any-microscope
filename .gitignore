@@ -7,10 +7,6 @@
 !agent/
 !agent/*.py
 !agent/*.sh
-!docs/
-!docs/*.html
-!docs/*.jpg
-!docs/*.json
 !results/
 !results/*.json
 !video/
@@ -23,4 +19,3 @@
 !writeup/seen.jpg
 !writeup/focus.png
 !writeup/writeup.pdf
-!docs/.nojekyll

@@ -41,9 +41,5 @@ Every bench result is in `results/`. These are our own runs of the practice benc
 Simulators: EDMORE (Apache-2.0). Bench and challenge: christophys/MLM3_Challenges (Apache-2.0). Text recognition:
 RapidOCR with PaddleOCR models. Written with help from Claude.
 
-## Website
-`docs/` is the progress website, a static page; `agent/update_site.py` writes new scores into it and `agent/publish_site.sh`
-copies it to the public repository x-biocomputing/microscope-agent, served at https://x-biocomputing.github.io/microscope-agent/
-
 ## Licence
 Our code is released under the Apache License 2.0, see `LICENSE`. The simulators, the bench and the libraries keep their own licences.
